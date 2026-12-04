@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 from django.contrib import messages
@@ -11,11 +12,13 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
+from django.views import View
 from django.views.generic import DetailView, TemplateView, UpdateView
 from django.views.generic.detail import SingleObjectMixin
 from django_filters.views import FilterView
 from django_tables2.views import SingleTableMixin
 
+from genlab_bestilling.instrumentation import InstrumentFileGenerationError
 from genlab_bestilling.models import (
     AnalysisOrder,
     AnalysisPlate,
@@ -1443,6 +1446,27 @@ class AnalysisPlateUploadView(StaffMixin, UpdateView):
             "Analysis plate updated successfully.",
         )
         return reverse("staff:analysis-plates-detail", kwargs={"pk": self.object.pk})
+
+
+class AnalysisPlateInstrumentFileView(StaffMixin, View):
+    def post(self, request: HttpRequest, pk: str) -> HttpResponse:
+        plate = get_object_or_404(AnalysisPlate, pk=pk)
+        detail_url = reverse("staff:analysis-plates-detail", kwargs={"pk": plate.pk})
+        try:
+            plate.generate_instrument_file()
+        except InstrumentFileGenerationError as error:
+            messages.error(request, str(error))
+        except Exception:
+            logging.getLogger(__name__).exception(
+                "Could not generate instrument file for analysis plate %s", plate.pk
+            )
+            messages.error(
+                request,
+                "Instrument file could not be saved; the previous file was kept.",
+            )
+        else:
+            messages.success(request, "Instrument file generated successfully.")
+        return redirect(detail_url)
 
 
 class PlatePositionsView(StaffMixin, DetailView):

@@ -163,7 +163,11 @@ class GenrequestAdmin(ModelAdmin):
 @admin.register(Marker)
 class MarkerAdmin(ModelAdmin):
     M = Marker
-    list_display = [M.name.field.name, M.analysis_type.field.name]
+    list_display = [
+        M.name.field.name,
+        M.analysis_type.field.name,
+        M.instrument_channel.field.name,
+    ]
 
     search_help_text = "Search for marker name"
     search_fields = [M.name.field.name]
@@ -224,6 +228,10 @@ class SampleTypeAdmin(ModelAdmin):
 
 @admin.register(AnalysisType)
 class AnalysisTypeAdmin(ModelAdmin):
+    list_display = [
+        AnalysisType.name.field.name,
+        AnalysisType.instrument_file_generator.field.name,
+    ]
     search_fields = ["name"]
 
 

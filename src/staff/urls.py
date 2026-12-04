@@ -16,6 +16,7 @@ from .views import (
     AnalysisOrderListView,
     AnalysisPlateCreateView,
     AnalysisPlateDetailView,
+    AnalysisPlateInstrumentFileView,
     AnalysisPlatePositionsView,
     AnalysisPlateUpdateView,
     AnalysisPlateUploadView,
@@ -220,6 +221,11 @@ urlpatterns = [
         "analysis-plates/<uuid:pk>/results/",
         AnalysisPlateUploadView.as_view(),
         name="analysis-plates-results",
+    ),
+    path(
+        "analysis-plates/<uuid:pk>/instrument-file/",
+        AnalysisPlateInstrumentFileView.as_view(),
+        name="analysis-plates-instrument-file",
     ),
     path(
         "orders/<int:pk>/priority/",

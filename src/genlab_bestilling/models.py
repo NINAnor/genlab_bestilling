@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Self
 
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models, transaction
 from django.db.models import Q
 from django.template.loader import render_to_string
@@ -31,6 +32,13 @@ from shared.db import assert_is_in_atomic_block
 from shared.mixins import AdminUrlsMixin
 
 from . import managers
+from .instrumentation import (
+    GeneratedFile,
+    InstrumentFileGenerationError,
+    InstrumentFileGenerator,
+    resolve_generator,
+    save_instrument_file,
+)
 from .libs.bird_id import bird_id
 from .libs.miljodna_id import miljodna_id
 
@@ -89,6 +97,20 @@ class Marker(AdminUrlsMixin, models.Model):
     # PCR / Protocol fields
     primer_pair_name = models.CharField(max_length=255, null=True, blank=True)
     probe_name = models.CharField(max_length=255, null=True, blank=True)
+    instrument_channel = models.CharField(
+        max_length=4,
+        null=True,
+        blank=True,
+        choices=[
+            ("FAM", "FAM"),
+            ("HEX", "HEX"),
+            ("VIC", "VIC"),
+            ("NED", "NED"),
+            ("PET", "PET"),
+            ("SYBR", "SYBR"),
+        ],
+        help_text="Fluorescent channel used by the instrument probe.",
+    )
     primer_sequences = models.TextField(null=True, blank=True)
     sop = models.TextField(
         null=True, blank=True, verbose_name="SOP (Standard Operating Procedure)"
@@ -178,12 +200,33 @@ class SampleType(AdminUrlsMixin, models.Model):
 
 class AnalysisType(AdminUrlsMixin, models.Model):
     name = models.CharField(max_length=255, null=True, blank=True)
+    instrument_file_generator = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        validators=[
+            RegexValidator(
+                regex=r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*$",
+                message="Enter a relative dotted module path.",
+            )
+        ],
+        help_text=(
+            "Source-controlled generator module relative to "
+            "genlab_bestilling.instrumentation."
+        ),
+    )
 
     class Meta:
         ordering = ["name"]
 
     def __str__(self) -> str:
         return self.name or ""
+
+    def get_instrument_file_generator(self) -> InstrumentFileGenerator:
+        if not self.instrument_file_generator:
+            msg = f"No instrument file generator is configured for {self.name!r}."
+            raise InstrumentFileGenerationError(msg)
+        return resolve_generator(self.instrument_file_generator)
 
     @property
     def konciv_id(self) -> str:
@@ -1503,6 +1546,12 @@ class AnalysisPlate(Plate):
     result_file = models.FileField(
         null=True, blank=True, upload_to=UPLOAD_ANALYSIS_RESULTS, max_length=500
     )
+    instrument_file = models.FileField(
+        null=True,
+        blank=True,
+        upload_to="analysis_orders/instrument_files/",
+        max_length=500,
+    )
     extra = models.JSONField(null=True, blank=True)
     analysis_type = models.ForeignKey(
         f"{an}.AnalysisType", on_delete=models.PROTECT, null=True, blank=True
@@ -1540,6 +1589,11 @@ class AnalysisPlate(Plate):
 
     def __str__(self) -> str:
         return f"#A{self.analysis_number}"
+
+    def generate_instrument_file(self) -> GeneratedFile:
+        generated_file = save_instrument_file(str(self.pk))
+        self.refresh_from_db(fields=["instrument_file"])
+        return generated_file
 
     def set_billed(self, billed_at: Any = None) -> None:
         """Set or clear the billing date of the plate.

@@ -163,7 +163,11 @@ class GenrequestAdmin(ModelAdmin):
 @admin.register(Marker)
 class MarkerAdmin(ModelAdmin):
     M = Marker
-    list_display = [M.name.field.name, M.analysis_type.field.name]
+    list_display = [
+        M.name.field.name,
+        M.analysis_type.field.name,
+        M.qx_manager_channel.field.name,
+    ]
 
     search_help_text = "Search for marker name"
     search_fields = [M.name.field.name]

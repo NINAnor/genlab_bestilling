@@ -91,8 +91,23 @@ class PositiveControl(AdminUrlsMixin, models.Model):
 
 
 class Marker(AdminUrlsMixin, models.Model):
+    class QXManagerChannel(models.TextChoices):
+        FAM = "FAM", "FAM"
+        HEX = "HEX", "HEX"
+        VIC = "VIC", "VIC"
+        NED = "NED", "NED"
+        PET = "PET", "PET"
+        SYBR = "SYBR", "SYBR"
+
     name = models.CharField(primary_key=True)
     analysis_type = models.ForeignKey(f"{an}.AnalysisType", on_delete=models.DO_NOTHING)
+    qx_manager_channel = models.CharField(
+        max_length=4,
+        choices=QXManagerChannel.choices,
+        blank=True,
+        default="",
+        help_text="Fluorophore used by the QX Manager instrument file generator.",
+    )
 
     # PCR / Protocol fields
     primer_pair_name = models.CharField(max_length=255, null=True, blank=True)

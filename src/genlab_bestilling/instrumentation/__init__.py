@@ -38,7 +38,6 @@ class GeneratedFile:
 @dataclass(frozen=True)
 class MarkerSnapshot:
     name: str
-    channel: str | None
 
 
 @dataclass(frozen=True)
@@ -88,7 +87,7 @@ def build_snapshot(plate: AnalysisPlate) -> InstrumentPlateSnapshot:
     PlatePosition = apps.get_model("genlab_bestilling", "PlatePosition")
 
     markers = tuple(
-        MarkerSnapshot(name=marker.name, channel=marker.instrument_channel)
+        MarkerSnapshot(name=marker.name)
         for marker in plate.markers.all().order_by("name")
     )
     fallback_marker = markers[0] if len(markers) == 1 else None

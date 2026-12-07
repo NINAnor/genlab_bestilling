@@ -9,24 +9,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.AddField(
-            model_name="marker",
-            name="instrument_channel",
-            field=models.CharField(
-                blank=True,
-                choices=[
-                    ("FAM", "FAM"),
-                    ("HEX", "HEX"),
-                    ("VIC", "VIC"),
-                    ("NED", "NED"),
-                    ("PET", "PET"),
-                    ("SYBR", "SYBR"),
-                ],
-                help_text="Fluorescent channel used by the instrument probe.",
-                max_length=4,
-                null=True,
-            ),
-        ),
-        migrations.AddField(
             model_name="analysistype",
             name="instrument_file_generator",
             field=models.CharField(

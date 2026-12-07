@@ -97,20 +97,6 @@ class Marker(AdminUrlsMixin, models.Model):
     # PCR / Protocol fields
     primer_pair_name = models.CharField(max_length=255, null=True, blank=True)
     probe_name = models.CharField(max_length=255, null=True, blank=True)
-    instrument_channel = models.CharField(
-        max_length=4,
-        null=True,
-        blank=True,
-        choices=[
-            ("FAM", "FAM"),
-            ("HEX", "HEX"),
-            ("VIC", "VIC"),
-            ("NED", "NED"),
-            ("PET", "PET"),
-            ("SYBR", "SYBR"),
-        ],
-        help_text="Fluorescent channel used by the instrument probe.",
-    )
     primer_sequences = models.TextField(null=True, blank=True)
     sop = models.TextField(
         null=True, blank=True, verbose_name="SOP (Standard Operating Procedure)"

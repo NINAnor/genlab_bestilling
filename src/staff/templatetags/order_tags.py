@@ -369,7 +369,9 @@ def analysis_order_detail_table(order: Order) -> dict:
 
 
 @register.inclusion_tag("../templates/components/order-detail.html")
-def analysis_order_samples_detail_table(order: Order, extraction_orders: dict) -> dict:
+def analysis_order_samples_detail_table(
+    order: AnalysisOrder, extraction_orders: dict
+) -> dict:
     extraction_order_links = format_html_join(
         "<br>",
         "{} ({})",
@@ -381,9 +383,15 @@ def analysis_order_samples_detail_table(order: Order, extraction_orders: dict) -
             for extraction_order, count in extraction_orders.items()
         ),
     )
+    analysis_types = (
+        order.markers.order_by("analysis_type__name")
+        .values_list("analysis_type__name", flat=True)
+        .distinct()
+    )
 
     fields = {
         "Number of samples": order.samples.count(),
+        "Analysis type(s)": ", ".join(analysis_types) or "No analysis types",
         "Markers": ", ".join(marker.name for marker in order.markers.all())
         if order.markers.exists()
         else "No markers",

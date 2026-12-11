@@ -573,11 +573,6 @@ class AnalysisOrderDetailView(GenrequestNestedMixin, DetailView):
         ).exists()
         context["all_samples_have_no_genlab_id"] = all_samples_have_no_genlab_id
         context["results_contacts"] = self.object.results_contacts.all()
-        context["analysis_types"] = (
-            self.object.markers.order_by("analysis_type__name")
-            .values_list("analysis_type__name", flat=True)
-            .distinct()
-        )
         return context
 
     def get_queryset(self) -> QuerySet:

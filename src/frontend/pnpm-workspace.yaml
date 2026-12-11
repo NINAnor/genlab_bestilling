@@ -13,4 +13,12 @@ minimumReleaseAgeExclude:
 overrides:
   '@remix-run/server-runtime@>=2.10.0 <2.17.5': ^2.17.5
   '@remix-run/server-runtime@>=2.17.3 <2.17.5': ^2.17.5
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  follow-redirects@>=1.16.0 <=1.16.1: ^1.16.2
+  glob@<=14.0.5: ^14.0.6
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  tinypool@<2.1.2: ^2.1.2
   turbo-stream@<3.0.0: ^3.0.0
+  undici@>=4.0.0 <6.29.1: ^6.29.1
+  vite@>=8.3.0 <=8.3.2: ^8.3.3

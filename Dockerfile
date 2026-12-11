@@ -76,6 +76,11 @@ COPY entrypoint.sh .
 ENTRYPOINT ["./entrypoint.sh"]
 
 FROM base-node AS dev
+# Playwright's bundled Node needs libatomic before its installer can run.
+RUN --mount=target=/var/lib/apt/lists,type=cache,sharing=locked \
+  --mount=target=/var/cache/apt,type=cache,sharing=locked \
+  apt-get update && apt-get install --no-install-recommends -yq libatomic1
+
 RUN --mount=type=cache,target=/root/.cache/uv \
   --mount=type=cache,target=/root/.cache/ms-playwright \
   uv sync --locked --group dev && \
